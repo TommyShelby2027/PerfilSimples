@@ -39,39 +39,96 @@
             z-index: -1;
         }
 
-        /* TELA DE ENTRADA */
+        /* NOVA TELA DE ENTRADA */
         #splash-screen {
             position: fixed;
-            width: 100%; height: 100%;
+            inset: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 200;
-            background: rgba(0,0,0,0.8);
-            transition: opacity 1s;
+            background: rgba(0, 0, 0, 0.30);
+            transition: opacity 0.9s ease, visibility 0.9s ease;
+            overflow: hidden;
+        }
+
+        .entry-panel {
+            position: relative;
+            width: min(390px, 86vw);
+            height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 28px;
+            background: rgba(10, 10, 18, 0.22);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 20px 70px rgba(0, 0, 0, 0.22), inset 0 0 35px rgba(255, 255, 255, 0.035);
+            animation: panelFloat 5s ease-in-out infinite;
+        }
+
+        .entry-panel::before,
+        .entry-panel::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .entry-panel::before {
+            width: 205px;
+            height: 205px;
+            animation: orbit 18s linear infinite;
+        }
+
+        .entry-panel::after {
+            width: 230px;
+            height: 230px;
+            border-style: dashed;
+            opacity: 0.45;
+            animation: orbit 28s linear infinite reverse;
         }
 
         .btn-entrar {
-            padding: 25px 80px;
-            font-size: 28px;
+            position: relative;
+            z-index: 2;
+            min-width: 180px;
+            padding: 17px 38px;
+            font-size: 19px;
+            letter-spacing: 5px;
             font-weight: 800;
             color: white;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.55);
             border-radius: 50px;
             cursor: pointer;
             background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
             background-size: 400% 400%;
             animation: gradientAnim 4s ease infinite;
-            box-shadow: 0 0 40px rgba(231, 60, 126, 0.5);
-            transition: 0.3s;
+            box-shadow: 0 0 32px rgba(231, 60, 126, 0.38), 0 0 32px rgba(35, 166, 213, 0.22);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .btn-entrar:hover { transform: scale(1.15); }
+        .btn-entrar:hover {
+            transform: scale(1.09);
+            box-shadow: 0 0 48px rgba(231, 60, 126, 0.55), 0 0 42px rgba(35, 166, 213, 0.35);
+        }
 
-        @keyframes gradientAnim {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        @keyframes panelFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
+        }
+
+        @keyframes orbit {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .entry-panel { height: 230px; }
+            .entry-panel::before { width: 180px; height: 180px; }
+            .entry-panel::after { width: 205px; height: 205px; }
         }
 
         /* LAYOUT PRINCIPAL */
@@ -254,7 +311,9 @@
     <div class="overlay"></div>
 
     <div id="splash-screen">
-        <button class="btn-entrar" onclick="enterProfile()">ENTRAR NO ESPAÇO</button>
+        <div class="entry-panel">
+            <button class="btn-entrar" onclick="enterProfile()">ENTER</button>
+        </div>
     </div>
 
     <div id="main-content">
@@ -361,6 +420,10 @@
     <div id="security-alert">Copyright © Name - Acesso Proibido</div>
 
     <script>
+        document.addEventListener('contextmenu', function(event) {
+            event.preventDefault();
+        });
+
         function updateClock() {
             const now = new Date();
             document.getElementById('clock').innerText = now.toLocaleTimeString();
@@ -380,12 +443,15 @@
         }
 
         function enterProfile() {
-            document.getElementById('splash-screen').style.opacity = '0';
+            // O áudio começa no próprio clique para liberar a reprodução automática.
+            startMusic();
+            const splash = document.getElementById('splash-screen');
+            splash.style.opacity = '0';
+            splash.style.visibility = 'hidden';
             setTimeout(() => {
-                document.getElementById('splash-screen').style.display = 'none';
+                splash.style.display = 'none';
                 document.getElementById('main-content').style.display = 'block';
-                startMusic();
-            }, 1000);
+            }, 900);
         }
 
         function showSection(id) {
@@ -406,23 +472,60 @@
         updateStatus(); setInterval(updateStatus, 60000);
 
         const playlist = [
-            { name: "Abraham-Mateo - BAI LALA", url: "https://www.dropbox.com/scl/fi/gw8940zfvm60ul7malxox/Abraham-Mateo-BAI-LALA.mp3?rlkey=puytwnkxllb6tmz35htfr8tmh&st=ud55ktgf&raw=1" },
-            { name: "Alex Warren - Ordinary", url: "https://www.dropbox.com/scl/fi/lpcx92wv63wzcm6z56l7q/Alex-Warren-Ordinary.mp3?rlkey=pdxjo778t66ecrja08pfyij6k&st=zb53k17t&raw=1" },
-            { name: "Eminem - You dont know", url: "https://www.dropbox.com/scl/fi/4y0lc0fi24e9yavn17psv/Eminem-you-dont-know.mp3.mp3?rlkey=zicb6spgqe3pv0gqnz3xc24zo&st=wy1w0icm&raw=1" },
-            { name: "Rising to the Night", url: "https://www.dropbox.com/scl/fi/2y9zhx5zjsdxg3zljc2f9/sound-of-silence.mp3.mp3?rlkey=88zg0td3loy40uxmcm9rnk1jt&st=qty8093e&raw=1" },
-            { name: "Desireless - Voyage Voyage", url: "https://www.dropbox.com/scl/fi/cqqhzkv1ll1p09z7qgylp/Desireless-voyage-voyage.mp3.mp3?rlkey=hscvkehw7n7vvgi2im4rwhom7&st=2ldonj76&raw=1" }
+            {
+                name: "Avicii - Without You (Sound Rush Hardstyle Bootleg)",
+                url: "https://www.dropbox.com/scl/fi/aegixxxxvyy4io0nbkky4/Avicii-Without-You-Sound-Rush-Hardstyle-Bootleg-MP3_128K.mp3?rlkey=cdz4nel7sd6yei8r3b4nm8r58&st=2ldonj76&raw=1"
+            },
+            {
+                name: "Billie Eilish - Bad Guy (Tiesto Remix)",
+                url: "https://www.dropbox.com/scl/fi/5egzcbhoow3h4u0csxp5s/Billie-Eilish-Bad-Guy-Ti-sto-Remix.mp3?rlkey=2p7vsfo6lv8oxmis7iv1nih2f&st=2ldonj76&raw=1"
+            }
         ];
 
         let currentTrack = 0;
         const audio = document.getElementById('audio-player');
-        function loadTrack(idx) { audio.src = playlist[idx].url; document.getElementById('track-name').innerText = playlist[idx].name; }
-        function startMusic() { loadTrack(currentTrack); audio.play(); document.getElementById('play-btn').innerText = "⏸"; }
-        function togglePlay() { if(audio.paused) { audio.play(); document.getElementById('play-btn').innerText = "⏸"; } else { audio.pause(); document.getElementById('play-btn').innerText = "▶"; }}
-        function nextTrack() { currentTrack = (currentTrack + 1) % playlist.length; loadTrack(currentTrack); audio.play(); }
-        function prevTrack() { currentTrack = (currentTrack - 1 + playlist.length) % playlist.length; loadTrack(currentTrack); audio.play(); }
-        
+        audio.volume = 0.7;
+
+        function loadTrack(idx) {
+            audio.src = playlist[idx].url;
+            document.getElementById('track-name').innerText = playlist[idx].name;
+        }
+
+        function playCurrentTrack() {
+            audio.play().then(() => {
+                document.getElementById('play-btn').innerText = "⏸";
+            }).catch(() => {
+                document.getElementById('play-btn').innerText = "▶";
+            });
+        }
+
+        function startMusic() {
+            loadTrack(currentTrack);
+            playCurrentTrack();
+        }
+
+        function togglePlay() {
+            if (audio.paused) {
+                playCurrentTrack();
+            } else {
+                audio.pause();
+                document.getElementById('play-btn').innerText = "▶";
+            }
+        }
+
+        function nextTrack() {
+            currentTrack = (currentTrack + 1) % playlist.length;
+            loadTrack(currentTrack);
+            playCurrentTrack();
+        }
+
+        function prevTrack() {
+            currentTrack = (currentTrack - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrack);
+            playCurrentTrack();
+        }
+
         function setVolume(val) { audio.volume = val; }
-        
         audio.onended = () => nextTrack();
 
         function openZoom(src) { document.getElementById('zoom-img').src = src; document.getElementById('lightbox').style.display = 'flex'; }
@@ -435,8 +538,13 @@
         }
 
         document.onkeydown = function(e) {
-            if (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 73 || e.keyCode === 123)) {
-                showAlert(); return false;
+            const key = (e.key || '').toLowerCase();
+            if ((e.ctrlKey && ['u', 's'].includes(key)) ||
+                (e.ctrlKey && e.shiftKey && key === 'i') ||
+                e.key === 'F12') {
+                e.preventDefault();
+                showAlert();
+                return false;
             }
         };
     </script>
